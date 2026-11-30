@@ -24,64 +24,70 @@ struct StillnessExercisesListView: View {
     }
 
     var body: some View {
+        //ScrollView {
         NavigationStack {
-            List {
-                Section(header: Text("Built-in Exercises")) {
-                    ForEach(Array(stillnessExercises.enumerated()), id: \.element.id) { index, exercise in
-                        NavigationLink {
-                            StillnessExercisesView(initialIndex: index)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(exercise.title)
-                                    .font(.headline)
-                                Text(exercise.instruction)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
-                            }
-                            .padding(.vertical, 6)
-                        }
-                    }
-                }
+            //ScrollView {
 
-                Section(header: Text("My Exercises")) {
-                    if userItemsSorted.isEmpty {
-                        Text("No custom exercises yet. Tap + to add one.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(userItemsSorted) { item in
+
+                List {
+                    ScrollView {
+                    Section(header: Text("Built-in Exercises")) {
+                        ForEach(Array(stillnessExercises.enumerated()), id: \.element.id) { index, exercise in
                             NavigationLink {
-                                CustomExerciseDetailView(custom: item)
+                                StillnessExercisesView(initialIndex: index)
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(item.title)
+                                    Text(exercise.title)
                                         .font(.headline)
-                                    Text(item.instruction)
+                                    Text(exercise.instruction)
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(2)
                                 }
-                            }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    delete(item)
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
-
-                                Button {
-                                    itemToEdit = item
-                                } label: {
-                                    Label("Edit", systemImage: "pencil")
-                                }
-                                .tint(.blue)
+                                .padding(.vertical, 6)
                             }
                         }
-                        .onDelete { offsets in
-                            let items = userItemsSorted
-                            for index in offsets {
-                                delete(items[index])
+                    }
+
+                    Section(header: Text("My Exercises")) {
+                        if userItemsSorted.isEmpty {
+                            Text("No custom exercises yet. Tap + to add one.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(userItemsSorted) { item in
+                                NavigationLink {
+                                    CustomExerciseDetailView(custom: item)
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(item.title)
+                                            .font(.headline)
+                                        Text(item.instruction)
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(2)
+                                    }
+                                }
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button(role: .destructive) {
+                                        delete(item)
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+
+                                    Button {
+                                        itemToEdit = item
+                                    } label: {
+                                        Label("Edit", systemImage: "pencil")
+                                    }
+                                    .tint(.blue)
+                                }
+                            }
+                            .onDelete { offsets in
+                                let items = userItemsSorted
+                                for index in offsets {
+                                    delete(items[index])
+                                }
                             }
                         }
                     }

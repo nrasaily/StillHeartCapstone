@@ -14,6 +14,7 @@ struct StillHeartApp: App {
         let schema = Schema([
             // register your swiftData models here
             User.self,
+            CustomStillnessExercise.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         
@@ -25,13 +26,16 @@ struct StillHeartApp: App {
     }()
     var body: some Scene {
         WindowGroup {
-            StillnessExercisesView()
+            //HomeView()
+            //LoginView()
+            //StillnessExercisesView()
             //HomeView()
             //SignupView()
             if isLoggedIn {
-               //HomeView()
+               HomeView()
             } else {
                 //LoginView()
+                HomeView()
             }
         }
         .modelContainer(sharedModelContainer)

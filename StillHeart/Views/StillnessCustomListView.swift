@@ -5,13 +5,14 @@
 
 import SwiftUI
 import SwiftData
+import Combine
 
 struct StillnessCustomListView: View {
     @Environment(\.modelContext) private var modelContext
     @AppStorage("user") private var userId: String = ""
 
     // Fetch all, filter by userId in-memory (fine for small datasets).
-    // If you prefer, we can add a predicate once userId is injectable at init.
+    // If you prefer source-level filtering, we can add a predicate by passing userId into init.
     @Query private var allCustom: [CustomStillnessExercise]
 
     @State private var showAddSheet = false
@@ -25,60 +26,83 @@ struct StillnessCustomListView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if userItemsSorted.isEmpty {
-                    Section {
-                        Text("You haven’t added any custom exercises yet.\nTap the + button to create one.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.vertical, 24)
-                    }
-                } else {
-                    Section(header: Text("My Exercises")) {
-                        ForEach(userItemsSorted) { item in
-                            NavigationLink {
-                                // Navigate to the detail timer preloaded with a "virtual" index.
-                                // Since StillnessExercisesView currently uses built-in array,
-                                // we’ll present the detail-like view inline for custom items:
-                                CustomExerciseDetailView(custom: item)
-                            } label: {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(item.title)
-                                        .font(.headline)
-                                    Text(item.instruction)
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(2)
-                                }
-                            }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    delete(item)
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
+            ZStack {
+                // Cohesive background (align with your app’s style)
+                Backgrounds.gradient3.ignoresSafeArea()
+
+                List {
+                    if userItemsSorted.isEmpty {
+                        Section {
+                            VStack(spacing: 12) {
+                                Text("You haven’t added any custom exercises yet.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
 
                                 Button {
-                                    itemToEdit = item
+                                    showAddSheet = true
                                 } label: {
-                                    Label("Edit", systemImage: "pencil")
+                                    Label("Create your first exercise", systemImage: "plus.circle.fill")
+                                        .font(.headline)
                                 }
+                                .buttonStyle(.borderedProminent)
                                 .tint(.blue)
                             }
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.vertical, 28)
+                            .listRowBackground(Color.white.opacity(0.6))
                         }
-                        .onDelete { offsets in
-                            let items = userItemsSorted
-                            for index in offsets {
-                                delete(items[index])
+                    } else {
+                        Section(header: sectionHeader(title: "My Exercises", systemImage: "person.badge.plus")) {
+                            ForEach(userItemsSorted) { item in
+                                NavigationLink {
+                                    CustomExerciseDetailView(custom: item)
+                                } label: {
+                                    rowView(title: item.title, instruction: item.instruction)
+                                }
+                                .contextMenu {
+                                    Button {
+                                        itemToEdit = item
+                                    } label: {
+                                        Label("Edit", systemImage: "pencil")
+                                    }
+                                    Button(role: .destructive) {
+                                        delete(item)
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button(role: .destructive) {
+                                        delete(item)
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+
+                                    Button {
+                                        itemToEdit = item
+                                    } label: {
+                                        Label("Edit", systemImage: "pencil")
+                                    }
+                                    .tint(.blue)
+                                }
+                            }
+                            .onDelete { offsets in
+                                let items = userItemsSorted
+                                for index in offsets {
+                                    delete(items[index])
+                                }
                             }
                         }
                     }
                 }
+                .scrollContentBackground(.hidden) // show gradient behind list
             }
             .navigationTitle("My Stillness")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    EditButton()
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showAddSheet = true
@@ -97,6 +121,8 @@ struct StillnessCustomListView: View {
         }
     }
 
+    // MARK: - Helpers
+
     private func delete(_ item: CustomStillnessExercise) {
         modelContext.delete(item)
         do {
@@ -105,12 +131,35 @@ struct StillnessCustomListView: View {
             print("Failed to delete custom exercise: \(error)")
         }
     }
+
+    @ViewBuilder
+    private func sectionHeader(title: String, systemImage: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: systemImage)
+                .foregroundStyle(.secondary)
+            Text(title)
+        }
+    }
+
+    @ViewBuilder
+    private func rowView(title: String, instruction: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.primary)
+            Text(instruction)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+        }
+        .padding(.vertical, 8)
+    }
 }
 
 // A minimal detail view for custom exercises to mimic the built-in detail.
 // You can replace this with your StillnessExercisesView if you refactor it
 // to read from a unified source (built-ins + custom). For now, this displays
-// the custom title/instruction and reuses the same timer UI pattern if desired.
+// the custom title/instruction and reuses a similar timer UI pattern.
 private struct CustomExerciseDetailView: View {
     let custom: CustomStillnessExercise
 
@@ -127,12 +176,7 @@ private struct CustomExerciseDetailView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.blue.opacity(0.15), Color.purple.opacity(0.12)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            Backgrounds.gradient2.ignoresSafeArea()
 
             VStack(spacing: 20) {
                 Text(custom.title)
@@ -182,10 +226,8 @@ private struct CustomExerciseDetailView: View {
 
                 HStack(spacing: 16) {
                     Button(isRunning ? "Pause" : "Start") {
-                        if !isRunning {
-                            if secondsRemaining <= 0 {
-                                secondsRemaining = selectedDuration
-                            }
+                        if !isRunning, secondsRemaining <= 0 {
+                            secondsRemaining = selectedDuration
                         }
                         isRunning.toggle()
                     }

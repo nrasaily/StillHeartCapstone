@@ -1,0 +1,18 @@
+
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+# Sensitive configuration
+.env
+.env.*
+GoogleService-Info.plist
+*serviceAccountKey*.json
+
+# Audio pending license verification
+StillHeart/Resources/Audio/

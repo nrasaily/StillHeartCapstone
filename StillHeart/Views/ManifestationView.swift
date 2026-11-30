@@ -67,68 +67,65 @@ struct ManifestationView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.yellow.opacity(0.18), Color.orange.opacity(0.18)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            AppTheme.background
             .ignoresSafeArea()
 
-            VStack(spacing: 24) {
+            ScrollView {
+                VStack(spacing: 24) {
                 Text("Manifestation")
                     .font(.largeTitle.bold())
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(AppTheme.accent)
 
                 Text("Manifestation Practice")
                     .font(.title2.bold())
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(AppTheme.primaryText)
 
                 Text("Focus your mind. Feel it. Believe it. Receive it.")
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppTheme.secondaryText)
                     .padding(.horizontal)
 
                 VStack(spacing: 16) {
                     Text(currentPhrase)
                         .font(.title3.weight(.semibold))
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppTheme.secondaryText)
                         .padding()
 
                     Button("Next Phrase") {
                         phraseIndex = (phraseIndex + 1) % manifestationPhrases.count
                     }
                     .font(.headline)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(AppTheme.accent)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 10)
-                    .background(Color.white.opacity(0.9))
+                    .background(AppTheme.surface)
                     .clipShape(Capsule())
                     .shadow(radius: 2)
                 }
                 .padding()
-                .background(Color.white.opacity(0.6))
+                .background(AppTheme.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 24))
 
                 ZStack {
                     Circle()
-                        .stroke(Color.gray.opacity(0.2), lineWidth: 12)
+                        .stroke(AppTheme.surface, lineWidth: 12)
 
                     Circle()
                         .trim(from: 0, to: progress)
-                        .stroke(Color.orange, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .stroke(AppTheme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .animation(.easeInOut, value: progress)
 
                     VStack {
                         Text(timeString(secondsRemaining))
                             .font(.system(size: 34, weight: .bold, design: .rounded))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(AppTheme.accent)
 
                         Text(isRunning ? "Manifest" : "Ready")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppTheme.secondaryText)
                     }
                 }
                 .frame(width: 190, height: 190)
@@ -148,7 +145,7 @@ struct ManifestationView: View {
 
                     Text("Repeat the phrase slowly and picture it becoming real in your life.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppTheme.secondaryText)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal)
@@ -162,10 +159,10 @@ struct ManifestationView: View {
                         isRunning.toggle()
                     }
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.background)
                     .padding(.vertical, 12)
                     .padding(.horizontal, 28)
-                    .background(isRunning ? Color.pink : Color.orange)
+                    .background(AppTheme.accent)
                     .clipShape(Capsule())
 
                     Button("Reset") {
@@ -175,10 +172,10 @@ struct ManifestationView: View {
                         phraseIndex = 0
                     }
                     .font(.headline)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(AppTheme.accent)
                     .padding(.vertical, 12)
                     .padding(.horizontal, 28)
-                    .background(Color.white)
+                    .background(AppTheme.surface)
                     .clipShape(Capsule())
                     .shadow(radius: 2)
                 }
@@ -187,27 +184,35 @@ struct ManifestationView: View {
                     VStack(spacing: 8) {
                         Text("Session Complete")
                             .font(.headline)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(AppTheme.accent)
 
                         Text("You made space for abundance, trust, healing, love, and joy.")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppTheme.secondaryText)
                     }
                     .padding()
-                    .background(Color.white.opacity(0.7))
+                    .background(AppTheme.surface)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
 
-                Spacer()
+                }
+                .padding(20)
             }
-            .padding()
+        }
+        .tint(AppTheme.accent)
+        .preferredColorScheme(.dark)
+        .onDisappear {
+            isRunning = false
         }
         .onReceive(timer) { _ in
             guard isRunning else { return }
 
-            if secondsRemaining > 0 {
-                secondsRemaining -= 1
-            } else {
+            secondsRemaining = max(
+                0,
+                secondsRemaining - 1
+            )
+
+            if secondsRemaining == 0 {
                 isRunning = false
                 sessionCompleted = true
             }
