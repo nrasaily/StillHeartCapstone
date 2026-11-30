@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @AppStorage("isLoggedIn") private var isLoggedIn: Bool = false
+    @Environment(AuthenticationSession.self) private var authentication
 
     @AppStorage("stillheart.dailyReminder") private var dailyReminder = true
     @AppStorage("stillheart.affirmationReminder") private var affirmationReminder = true
@@ -38,10 +38,12 @@ struct SettingsView: View {
                         StaticSettingCard(title: "Profile", icon: "person.crop.circle", color: .green)
                     }
 
-                    Button {
-                        isLoggedIn = false
-                    } label: {
-                        StaticSettingCard(title: "Logout", icon: "rectangle.portrait.and.arrow.right", color: .red)
+                    if authentication.isSignedIn {
+                        Button {
+                            authentication.signOut()
+                        } label: {
+                            StaticSettingCard(title: "Logout", icon: "rectangle.portrait.and.arrow.right", color: .red)
+                        }
                     }
                 }
                 .padding()

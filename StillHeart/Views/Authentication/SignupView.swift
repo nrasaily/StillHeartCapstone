@@ -5,12 +5,13 @@
 //  Created by Nar Rasaily on 3/11/26.
 //
 import SwiftUI
-import SwiftData
 
 struct SignupView: View {
-    @Environment(\.modelContext) private var modelContext
-    @AppStorage("isLoggedIn") private var isLoggedIn: Bool = false
-    @AppStorage("user") private var userId: String = ""
+    @Environment(AuthenticationSession.self) private var authentication
+    @Environment(\.dismiss) private var dismiss
+    let onSuccess: () -> Void
+    @State private var errorMessage = ""
+    @State private var isSubmitting = false
 
     @State private var firstName: String = ""
     @State private var lastName: String = ""
@@ -97,7 +98,11 @@ struct SignupView: View {
 
                     } // form
                     .padding(.horizontal, 20)
-                    // button
+                    if !errorMessage.isEmpty {
+                        Text(errorMessage)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
                     HStack {
                         Button(action: performSignup){
                             Text("Sign Up")
@@ -107,9 +112,7 @@ struct SignupView: View {
                                 .background(Color(hex:"#FE7743"))
                                 .cornerRadius(10)
                             }
-                        Button("Log In"){
-
-                        }
+                        Button("Log In") { dismiss() }
                         .foregroundStyle(Color(hex:"#FE7743"))
                         .frame(maxWidth: .infinity)
                         .padding()
@@ -117,6 +120,7 @@ struct SignupView: View {
                         .cornerRadius(10)
 
                     }
+                    .disabled(isSubmitting)
                     .padding()
                     .padding(.horizontal, 20)
                     Spacer()
@@ -125,49 +129,38 @@ struct SignupView: View {
             } // zstack
         }
     }
-    private func performSignup(){
-        // validations
-        guard !firstName.isEmpty, !lastName.isEmpty else{
-            print("first and last name cannot be empty")
+    private func performSignup() {
+        let cleanedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let names = [firstName, lastName].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard names.allSatisfy({ !$0.isEmpty }) else {
+            errorMessage = "Enter your first and last names."
             return
         }
-        guard !email.isEmpty, email.contains("@") else {
-            print("invalid email")
+        guard cleanedEmail.contains("@"), password.count >= 6 else {
+            errorMessage = "Enter a valid email and a password of at least six characters."
             return
         }
-        guard password.count >= 6 else {
-            print("password must be at least 6 characters")
-            return
+
+        isSubmitting = true
+        errorMessage = ""
+        Task {
+            defer { isSubmitting = false }
+            do {
+                try await authentication.signUp(
+                    email: cleanedEmail, password: password, displayName: names.joined(separator: " ")
+                )
+                password = ""
+                onSuccess()
+            } catch is AuthenticationSession.ProfileUpdateError {
+                password = ""
+                errorMessage = "Your account was created, but we couldn’t save your name."
+            } catch {
+                errorMessage = "Couldn’t create your account. Check your details and try again."
+            }
         }
-        // create a new user model
-        let user = User(
-            firstName: firstName,
-            lastName: lastName,
-            email: email,
-            password: password)
-
-
-        // save the model
-        modelContext.insert(user)
-        do {
-            try modelContext.save()
-            print("user saved")
-
-            // send the user back
-            userId = user.id.uuidString
-            isLoggedIn = true
-
-        } catch {
-            print("Error saving user: \(error)")
-        }
-
-        // send the user back || login in the user
     }
-
 }
 
-
-
 #Preview {
-    SignupView()
+    SignupView(onSuccess: {}).environment(AuthenticationSession())
 }

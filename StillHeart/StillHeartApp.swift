@@ -5,11 +5,24 @@
 //  Created by Nar Rasaily on 3/11/26.
 //
 
-import SwiftUI
+import FirebaseCore
 import SwiftData
+import SwiftUI
+
+final class StillHeartAppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        FirebaseApp.configure()
+        return true
+    }
+}
+
 @main
 struct StillHeartApp: App {
-    @AppStorage("isLoggedIn") private var isLoggedIn: Bool = false
+    @UIApplicationDelegateAdaptor(StillHeartAppDelegate.self) private var appDelegate
+    @State private var authentication = AuthenticationSession()
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             // register your swiftData models here
@@ -26,17 +39,15 @@ struct StillHeartApp: App {
     }()
     var body: some Scene {
         WindowGroup {
-            //HomeView()
-            //LoginView()
-            //StillnessExercisesView()
-            //HomeView()
-            //SignupView()
-            if isLoggedIn {
-               HomeView()
-            } else {
-                //LoginView()
-                HomeView()
-            }
+            HomeView()
+                .environment(authentication)
+                .task { authentication.start() }
+                .onDisappear { authentication.stop() }
+                .alert("Couldn’t sign out", isPresented: $authentication.signOutFailed) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text("Please try again.")
+                }
         }
         .modelContainer(sharedModelContainer)
     }

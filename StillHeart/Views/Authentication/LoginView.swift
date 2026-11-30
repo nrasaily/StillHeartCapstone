@@ -5,19 +5,16 @@
 //  Created by Nar Rasaily on 3/12/26.
 //
 import SwiftUI
-import SwiftData
 
 struct LoginView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var users: [User]
+    @Environment(AuthenticationSession.self) private var authentication
+    @Environment(\.dismiss) private var dismiss
+    @State private var password = ""
+    @State private var email = ""
+    @State private var showSignup = false
+    @State private var errorMessage = ""
+    @State private var isSubmitting = false
 
-    @State private var password: String = ""
-    @State private var email: String = ""
-    @State private var showSignup: Bool = false
-    @State private var errorMessage: String = ""
-
-    @AppStorage("isLoggedIn") private var isLoggedIn: Bool = false
-    @AppStorage("user") private var userID: String = ""
     var body: some View {
         NavigationStack {
             ZStack {
@@ -66,22 +63,7 @@ struct LoginView: View {
                     }
                     .padding()
                     HStack {
-                        Button(action: {
-                            // temporary demo login
-
-                            let cleanedEmail = email.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-
-                            if let existingUser = users.first(where: {
-                                $0.email == cleanedEmail && $0.password == password
-                            }) {
-                                userID = existingUser.id.uuidString
-                                isLoggedIn = true
-                                errorMessage = ""
-                                print("Logged in")
-                            } else {
-                                errorMessage = "Invalid email or password"
-                            }
-                        }) {
+                        Button(action: signIn) {
                             Text("Log In")
                                 .foregroundStyle(Color.white)
                                 .frame(maxWidth: .infinity)
@@ -102,17 +84,39 @@ struct LoginView: View {
                         }
                     }
                     .padding()
+                    .disabled(isSubmitting)
 
                 }
                 .padding(.horizontal, 40)
 
             } // Zstack end
             .navigationDestination(isPresented: $showSignup) {
-                SignupView()
+                SignupView(onSuccess: { dismiss() })
             }
 
         }
 
+    }
+
+    private func signIn() {
+        let cleanedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanedEmail.isEmpty, !password.isEmpty else {
+            errorMessage = "Enter your email and password."
+            return
+        }
+
+        isSubmitting = true
+        errorMessage = ""
+        Task {
+            defer { isSubmitting = false }
+            do {
+                try await authentication.signIn(email: cleanedEmail, password: password)
+                password = ""
+                dismiss()
+            } catch {
+                errorMessage = "Couldn’t sign in. Check your email and password and try again."
+            }
+        }
     }
 
 }
@@ -121,5 +125,5 @@ struct LoginView: View {
 
 
 #Preview {
-    LoginView()
+    LoginView().environment(AuthenticationSession())
 }

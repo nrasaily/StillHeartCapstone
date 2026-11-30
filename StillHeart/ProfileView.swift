@@ -1,19 +1,9 @@
 
 import SwiftUI
-import SwiftData
 
 struct ProfileView: View {
-
-    @Query private var users: [User]
-
-    @AppStorage("user")
-    private var userID: String = ""
-
-    var currentUser: User? {
-        users.first {
-            $0.id.uuidString == userID
-        }
-    }
+    @Environment(AuthenticationSession.self) private var authentication
+    @State private var showLogin = false
 
     var body: some View {
 
@@ -31,7 +21,7 @@ struct ProfileView: View {
                         .foregroundStyle(AppTheme.accent)
 
                     Text(
-                        currentUser?.firstName
+                        authentication.displayName
                         ?? "StillHeart User"
                     )
                     .font(.largeTitle.bold())
@@ -50,7 +40,7 @@ struct ProfileView: View {
                         .foregroundStyle(AppTheme.accent)
 
                         Text(
-                            currentUser?.email
+                            authentication.email
                             ?? "No email found"
                         )
                         .foregroundStyle(AppTheme.primaryText)
@@ -65,6 +55,11 @@ struct ProfileView: View {
                     .clipShape(
                         RoundedRectangle(cornerRadius: 20)
                     )
+
+                    if !authentication.isSignedIn {
+                        Button("Log In or Sign Up") { showLogin = true }
+                            .buttonStyle(.borderedProminent)
+                    }
 
                     VStack(spacing: 16) {
 
@@ -90,6 +85,7 @@ struct ProfileView: View {
                 .padding(.top, 30)
             }
         }
+        .sheet(isPresented: $showLogin) { LoginView() }
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.inline)
         .preferredColorScheme(.dark)

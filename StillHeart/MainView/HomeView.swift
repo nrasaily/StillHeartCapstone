@@ -3,8 +3,7 @@ import SwiftUI
 
 struct HomeView: View {
 
-    @AppStorage("isLoggedIn")
-    var isLoggedIn: Bool = false
+    @Environment(AuthenticationSession.self) private var authentication
 
     @State private var selectedTab: HomeTab = .home
     @State private var searchText = ""
@@ -334,17 +333,19 @@ struct HomeView: View {
             }
             .accessibilityLabel("Settings")
 
-            Button {
-                isLoggedIn = false
-            } label: {
+            if authentication.isSignedIn {
+                Button {
+                    authentication.signOut()
+                } label: {
 
-                Image(
-                    systemName:
-                        "rectangle.portrait.and.arrow.right"
-                )
-                .foregroundStyle(AppTheme.accent)
+                    Image(
+                        systemName:
+                            "rectangle.portrait.and.arrow.right"
+                    )
+                    .foregroundStyle(AppTheme.accent)
+                }
+                .accessibilityLabel("Log out")
             }
-            .accessibilityLabel("Log out")
         }
     }
 }
@@ -405,5 +406,5 @@ struct MoodEntryView: View {
 }
 
 #Preview {
-    HomeView()
+    HomeView().environment(AuthenticationSession())
 }
