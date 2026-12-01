@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		F13200000000000000000001 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = F13200000000000000000003 /* FirebaseAuth */; };
+		F13200000000000000000004 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = F13200000000000000000005 /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +71,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F13200000000000000000001 /* FirebaseAuth in Frameworks */,
+				F13200000000000000000004 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,6 +133,7 @@
 			name = StillHeart;
 			packageProductDependencies = (
 				F13200000000000000000003 /* FirebaseAuth */,
+				F13200000000000000000005 /* FirebaseFirestore */,
 			);
 			productName = StillHeart;
 			productReference = 6AA000462F623D2B00791DAC /* StillHeart.app */;
@@ -621,6 +624,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F13200000000000000000002 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
+		};
+		F13200000000000000000005 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F13200000000000000000002 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

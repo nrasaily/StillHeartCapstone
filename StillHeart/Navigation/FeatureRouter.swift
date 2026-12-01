@@ -10,7 +10,8 @@ enum FeatureRouter {
         "affirmation",
         "forgiveness",
         "metta",
-        "manifestation"
+        "manifestation",
+        "mindfulness-exercises", "guided-meditation"
     ]
 
     @ViewBuilder
@@ -37,6 +38,20 @@ enum FeatureRouter {
 
         case "manifestation":
             ManifestationView()
+
+        case "guided-meditation":
+            HumanGuidedMeditationView()
+
+        case "mindfulness-exercises":
+            if let repository = try? LocalGuidedMeditationRepository.bundled() {
+                GuidedMeditationView(repository: repository)
+            } else {
+                ContentUnavailableView(
+                    "Catalog Unavailable",
+                    systemImage: "exclamationmark.triangle",
+                    description: Text("Unable to load guided practices.")
+                )
+            }
 
         default:
             FeatureComingSoonView(feature: feature)

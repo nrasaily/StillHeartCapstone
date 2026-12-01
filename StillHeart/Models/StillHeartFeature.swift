@@ -19,6 +19,8 @@ extension StillHeartFeature {
                 ("Breathwork", "wind"),
                 ("Deep Sleep", "moon"),
                 ("Mindfulness", "brain.head.profile"),
+                ("Mindfulness Exercises", "figure.mind.and.body"),
+            ("Guided Meditation", "headphones"),
                 ("Reflection", "book")
             ]),
 
