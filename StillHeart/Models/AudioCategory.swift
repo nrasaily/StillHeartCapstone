@@ -15,6 +15,9 @@ enum AudioCategory: String, Codable, CaseIterable, Identifiable {
     case fireplace = "Fireplace"
     case meditation = "Guided Meditation"
     case bell = "Meditation Bells"
+    case studyFocus = "Study & Focus"
+    case focusNoise = "Focus Noise"
+    case binauralBeats = "Binaural Beats"
 
     var id: String {
         rawValue
